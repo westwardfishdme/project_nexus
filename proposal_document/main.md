@@ -210,7 +210,7 @@ con's of each choose to keep one and uninstall the other.
 
 - OpenBSD (Routers)
 - Kali Linux (Local AI VM)
-- Debian Linux (Linux test environment VM 1)
+- Ubuntu Linux (Linux test environment VM 1)
 - OpenSuse Linux (Linux test environment VM 2)
 - Windows 10 Home (Windows test environment VM1)
 - Windows 11 Home (Windows test environment VM2)
@@ -545,8 +545,6 @@ live portion alongside the **developers**.
 Both roles will also regularly communicate with the **Scribe** to point out any anomalies
 they have found during the exploitation and patching stages.
 
-\newpage
-
 # Rules 
 The following rules are hard rules to facilitate a safe and secure environment that is not destructive to ITS infrastructure or
 Gauntlet infrastructure.
@@ -600,13 +598,11 @@ Scoring will be based on the following:
 Scoring will be based on the uptime and reliability of the servers:
 
 - For every exploit discovered: **add 150 points.** 
-
-(max 3750pts; scaled to total exploits written);
-
+\newline(max 3750pts; scaled to total exploits written)
 - For every backdoor discovered: **add 125 points.** (max 3000pts)
 - For every hour during the live event a service remained up: **add 100 points.** (max 600pts)
 - **For each server that Red Team is able to access by the end of the Gauntlet, subtract 100 points.** (max loss: -600pts)
-- **For each server that Red Team wipes: subtract 200 points.** (max loss: -800pts)
+- **For each server that Red Team wipes: subtract 200 points.** \newline(max loss: -800pts)
 
 **Total Possible Points: 7350pts**
 **Max Loss: -1400pts**
