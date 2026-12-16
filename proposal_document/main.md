@@ -1,6 +1,6 @@
 ---
 title: Proposal of Project Nexus
-author: Jonathan Villanueva
+author: Jonathan Villanueva and Dalton Goodwin
 date: 12/14/2026
 abstract: |
   As a part of Loyola's Cybersecurity program-- Project Nexus is
@@ -8,9 +8,10 @@ abstract: |
   both offensive and defensive capabilities in cybersecurity. It
   will introduce students to best practices in cybersecurity, and 
   will offer students valuable experience through hands-on interactive 
-  work with realistic infrastructure. Its design and concept was brought 
-  forth by undergraduates Jonathan "Finch" Villanueva, and Dalton Goodwin
-  under the tutelage of Dr. Eric Chan-Tin.
+  work with realistic networking infrastructure, high performance computing, 
+  and access to cutting-edge AI research. Its design and concept was brought 
+  forth by undergraduates Jonathan "Finch" Villanueva, and Dalton Goodwin under 
+  the tutelage of Dr. Eric Chan-Tin.
 ---
 
 # Introduction and Purpose
@@ -20,89 +21,184 @@ Machines in order to simulate a realistic environment for students to practice c
 within a realistic environment.
 
 Expanding on this idea, I along with Dalton Goodwin (President of Loyola's Cybersecurity Competitions Group 7968) 
-propose a **Live-Defense Model** in order to best prepare students for both Cybersecurity competitions, and professional
-environments. The project, codenamed *The Nexus* will spearhead students into building real cybersecurity skills 
-through hands-on experience and use real technologies and tactics used within the industry to best prepare students for their 
-post-academic careers.
+propose both the creation of Project Nexus, and a local CTF using the **Live-Defense Model** which will use Project Nexus to 
+better prepare students for both Cybersecurity competitions, and professional environments. The project will spearhead students into 
+building real cybersecurity skills through hands-on experience and use real technologies and tactics from within the industry to best prepare 
+them for their post-academic careers.
 
-Seeing as this project is in its early stages; **we do expect** certain concepts in this document to change and 
+Seeing as this is a proposal; **we do expect** certain concepts in this document to change and 
 adapt according to needs and constraints, which are not currently available at the time of writing.
-
 \newpage
-# Design
-![Proposed Outline of Project Nexus](./images/Infrastructure.svg)
 
-Above describes the high-level infrastructure design of Project Nexus. Students will be able
-to interact with the infrastructure through a virtualized VPN server on Loyola's Network only accessible
-within Loyola's network. This virtual server will be hosted through **OpenVPN**, and will serve as a layer
-of protection from unauthorized connections to *The Nexus*, and as a way to isolate the scope of attacks to
-specific IPs to not damage or impact other ITS services. 
-\newpage
-Conceptually, *The Nexus* should be comprised of **two** separate subnets hosting **three** servers each, 
-simulating both a **Public** and **Private network** infrastructure as seen in real corporate environments.
+## What exactly is Project Nexus?
 
-At the beginning of each academic semester, these servers will be designed to be heavily insecure-- hosting
-handwritten malicious software and exploits under the MITRE ATT&CK framework including (but not limited to):
+![Outline of Project Nexus](./images/infra2.svg)
 
-- Reverse TCP shells and Established Persistence.\newline(MITRE ATT&CK T1219, T1543.002)
-- Valid Accounts, Lateral Escalation via Vulnerable Accounts and Default Credentials. (MITRE ATT&CK T1078, T1021.004 T1078.003)
-- (git server only) Supply Chain Compromise (T1195)
+**The Nexus** is a dedicated workstation designed to enhancing the capabilities of students within the Cybersecurity
+department using custom high-performance hardware to develop, research, and build offensive and defensive technologies 
+within a safe and isolated environment. We expect it to be used privately for both graduate and undergraduate students within 
+the Doyle 312 lab-- however, we are willing to set it up such that students who are participating in the NCL or other cyber competitions
+may have temporary access to the server to make full use of the raw compute power.
 
-## Public Infrastructure
-The public infrastructure will contain servers typically seen to have access to the public web-- including:
+The key difference between the current VM setup for the cybersecurity program is that **Project Nexus will forward
+full use of a single powerful GPU** using OpenCL technologies to speed up the password-cracking process[@britten_fpga-accelerated_2023],
+as well as provide a highly powerful CPU to compile, test, and deploy software models. 
 
-- A **HTTP Web Server** with a front-end system to interact with certain resources in the internal network; primarily with
-the NOSQL authorization database, and a backend database containing sensitive data of user account details: including fake email addresses, 
-fake credit card details, etc.
-- A **NOSQL Database Server** containing authorization details for the web-server.
-- A **Mail Server** designed to intake mail from the public using SMTP and IMAP.
+In addition, this GPU can be used to **test and host a localized abliterated AI model** which may further advance researchers'
+capabilities within the department. Access to this model is designated by the Department Chair of Loyola's Cybersecurity
+program, and is further explained in a [later section.](#ai-security)
 
-## Private Infrastructure
-The private infrastructure will contain servers typically hosted inside of the internal structure of
-a company; including:
-
-- A **File-sharing** server hosting SMB/samba that contains *sensitive company* documents; such as
-forged financial statements, sensitive company data, and proprietary information.
-- A **Git Server** hosting a handwritten RESTAPI to provide functionality for a database containing sensitive
-information for the Web server.
-- A **Windows Machine** designed to act as an *Employee Desktop* to best demonstrate how attacks targetting
-non-technical employees can impact internal security.
-
-## Scopes
-Only machines inside of the QEMU/KVM environment are allowed to be targeted **with the exception**
-of the Virtual VPN server.
-
-\newpage
 
 # Hardware Requirements
-Ideally, we would like the base server to have **at least** 32GB of RAM, 24-cores available on the 
-CPU capable of running at least 4.5GHz, and a total of 1TB of storage for storing disk images of each 
-server.
+Ideally, we would like the base server to have **at least** 64GB of RAM, with a minimum of 24-cores available on the 
+CPU, and a total of 2TB of NVMe storage capable for storing disk images of each virtual machine, and other miscellaneous files.
+These specs may adjust according to availability of resources and funding provided.
 
 This was calculated through the following estimations:
 
-**Memory allocated for each machine:**
+### Memory allocated for each machine:
 
-- 4 GB to account for OS overhead for the Primary Machine hosting the VMs. (4GB used total)
-- 2 GB allocated for the virtualized VPN server. (6GB used total)
-- 4 GB allocated for the 6 servers (32GB total)
+- 8 GB to account for OS overhead for the Primary Machine hosting the VMs. 
+- 16 GB allocated for the VM hosting the AI model. (24GB used total)
+- 2 GB allocated for each virtualized router. (32GB used total)
+- 4 GB allocated for the 6 servers during the gauntlet (56GB total)
 
-**CPU cores allocated for each machine:**
+**(in the case where we have the workstations up instead of the Gauntlet infrastructure):**
+
+- 8 GB for OS overhead on Primary Machine
+- 16 GB allocated for the VM hosting the AI model. (24GB used total)
+- 2 GB allocated for the virtualized router. (26GB used total)
+- 4 GB allocated for each of the Linux VMs (34GB used total)
+- 8 GB allocated for each of the Windows VMs (50GB used total)
+
+In situations where there is more memory available; This memory should be automatically
+allocated towards the primary machine; or towards other VMs inside of subnet 0.
+
+### CPU core allocation estimations:
 
 - 4 cores available for the base OS to functionally operate.
-- 2 cores assigned to the VPN (6 total)
-- 3 cores for each of the 6 servers (3*6=18 cores; 24 total)
+- 4 cores for the VM with the AI model (8 cores total)
+- 1 core assigned to each virtualized router (12 cores total)
+- 2 cores for each of the 6 servers (2*6=12 cores; 22 total)
 
-*The speed of the processor can be downscaled in accordance to costs; 4.5GHz was a general estimation.*
+**(in the case where we have the workstations up instead of the Gauntlet infrastructure):**
 
-**Storage requirements for each server:**
+- 4 cores available for the base OS to functionally operate.
+- 8 cores for the VM with the AI model (12 cores total)
+- 1 core assigned to the virtualized router (13 cores total)
+- 2 cores assigned to the 2 Linux VMs (17 cores total)
+- 2 cores assigned to the 2 Windows VMs (21 cores total)
 
-- 20 GB for the Virtual VPN to be able to store logs (20GB total)
-- 30 GB for each of the 6 servers (200GB total)
-- The rest should be available for the base machine in order to store backups, QCOW2 images, and
-Docker images/Nix configurations depending on which software solution we finalize on choosing.
+In situations where there is more cores available; These cores be automatically
+allocated towards the primary machine; or towards other VMs inside of subnet 0.
 
+### Storage Estimations:
 
+- 20 GB for each of the Virtual Routers  to be able to store logs (40GB total)
+- 30 GB for each of the 6 servers (220GB total)
+- 200 GB for the VM with local AI model (420GB total)
+- 100 GB for the Windows Testing Virtual Machine (520GB total)
+- 100 GB for the Linux Testing Virtual Machine (620GB total)
+
+**The rest should be available for the base machine in order to store backups, QCOW2 images, and any other miscellaneous files from users.**
+
+### GPU Estimations:
+<!--passthrough will be annoying-->
+- 1x 16GB card for local AI model (done through GPU passthrough)
+
+<!--
+This just needs to be a really shitty GPU; just for the base OS to have something 
+to work with since passthrough disables the second GPU from being used.
+-->
+
+- 1x 8GB for base OS.
+
+*Since passthrough disables the GPU to be used outside of the virtual container, a second less powerful GPU must be installed 
+alongside for the base OS to be able to operate.*
+
+## Recommended Hardware List and Costs
+Below is a list of recommended hardware and their estimated costs (prices sourced through Newegg and Amazon)
+
+<!--WOAH mama.-->
+
+- **CPU:** AMD Ryzen Threadripper 3960X 24-Core| 48-Thread ($1150)
+
+<!--
+Only motherboard that I could find that was not terrible;
++ it has 2x NVME slots for further expansions;
++ 4x PCIe4x16 slots
+This allows for further expansions
+-->
+
+- **Motherboard:** GIGABYTE TRX40 AORUS PRO WIFI sTRX4 AMD TRX40 ATX AMD Motherboard ($543)
+
+<!--
+Unless we want to turn the lab into a sauna, we should invest into liquid cooling.
+Plus, threadrippers run HOT, so we prioritize this.
+-->
+
+- **CPU Cooling:** be quiet! SILENT LOOP 3 360mm All-in-One Water Cooling ($145)
+
+<!--
+It's not for gaming I promise.
+This GPU was significantly cheaper than its workstation counterpart
+the W7700 and was literally half the price. It's also supported by
+Ollama which is what will be running on the AI vm.
+-->
+
+- **GPU 0:** GIGABYTE AORUS Radeon RX 6800 XT 16GB ($770)
+
+- **GPU 1:** AMD Radeon Pro W5500 XT 8GB ($220)
+
+- **Storage:** Crucial E100 2TB M.2 2280 NVMe PCIe 4.0 ($250)
+
+<!--
+Was debating on getting ECC RAM-- but literally there'd be
+no fucking point for it and this is $200 cheaper.
+-->
+
+- **Memory:** OWC 64GB (4x16GB) DDR4 3200MHz PC4-25600 CL22 1RX8 Non-ECC  ($400)
+
+<!--
+Thing has 2x GPUs, a threadripper and a full ATX motherboard;
+We're gonna need a lot of power to keep this thing functional.
+-->
+- **PSU:** CORSAIR RMx Series RM1000x ATX Power Supply ($210)
+
+<!--
+It's large enough to fit everything I hope...
+-->
+
+- **Case:** Corsair FRAME 4000D RS Black Steel ($111)
+
+<!--
+I knocked this cost down all the way from $4.7k btw.
+I had to figure out which parts would be more cost-efficient
+to be able to replace.
+-->
+**Total Cost:** $3,799
+
+As an argument for the heavy-upfront cost: 
+We expect this server to be in use for the foreseeable future. 
+It was designed to be able to handle the intense and heavy workloads that both researchers 
+and students will be able to throw at it. 
+
+These tasks include:
+
+- Software compilation
+- Intense VM workloads
+- Intense AI workloads
+
+All of which are computationally expensive enough to justify the hardware requested at
+the behest of the Loyola Computer Science Department.
+
+## Software 
+As of writing this document, it is uncertain of what OS is to be installed for Project Nexus; 
+but likely it will be between these three options:
+
+1. Debian Linux
+2. FreeBSD
+3. NixOS
 
 # Management and Responsibilities
 This section covers the responsibilities of students and student faculty to ensure that 
@@ -111,40 +207,74 @@ careers.
 
 In addition to this document, a public git repository will be available on the [7968 Organizational GitHub](https://github.com/7968luc)
 containing all of the necessary information and documentation related to the maintenance, development, and history
-of Project Nexus.
+of Project Nexus. The Gauntlet ([see here](#the-gauntlet)) will have its own private repository detailing tactics and documentation for use within
+the broader Loyola Cybersecurity Department and student body.
 
 ## Server Deployment and Maintenance
-Deployment of the *Nexus* should be automated through shell scripts and QEMU/KVM software such as `virsh`.
-In order to preserve working models, a proposed idea is to use **NixOS** or **Docker** over **Debian Linux** as the base operating system.
-For the actual hardware/VM assigned for Nexus, and then store an **image of the deployed machine** or **nix configuration** externally to serve 
-as a functional backup and baseline for future use.
+Deployment of virtual machines on the Nexus and Gauntlet should be automated through shell scripts and QEMU/KVM software such as `virsh` on authorized 
+user accounts. In order to preserve working models, a proposed idea is to use **NixOS** or **Docker** over **Debian Linux** as the base operating system.
+A Proxmox virtual environment was also suggested to be able to regularly backup and restore VM states.
 
-Should the server rely on traditional hardware instead of a cloud-based server through another 
-virtual machine, additional care and **routine maintenance of the server must occur every six months** through
-system's diagnostic checks to ensure system reliability.
+**Routine maintenance of the Nexus server must occur every six months** through system's diagnostic checks to 
+ensure system reliability; Any hardware expansions or replacements to the Nexus must go through the Director of the 
+Cybersecurity program at Loyola University before any changes are to be made. This is for both financial and security
+purposes.
+
+## Security
+User permissions are limited to the scope of use and administrative capabilities of specific students whom are designated by the
+Director of Cybersecurity. This group will:
+
+- Be able to start and stop the Gauntlet at will.
+- Be responsible for server maintenance and backups. 
+- Manage firewall rules, server software, and general server security.
+- Manage, add, and remove users at the discretion of the Department.
+- Manage, add, and remove virtual machines on the Nexus.
+- Perform regular security audits on the Nexus.
+
+**In the case of a cybersecurity incident**, the server must be disconnected and completely isolated from the ITS and general Loyola network.
+In addition, a fully detailed report of the incident must be forwarded to both the Director of Cybersecurity, and Loyola ITS department.
+
+Incidents may include, but are not limited to:
+
+- Unauthorized connections made to the Nexus.
+- Breach of containment of Gauntlet/VM based malware.
+- Breach of containment regarding the abliterated AI agent.
+- Any and all breaches of trust by any of the student-led administrators.
+
+### AI Security
+**Use of the Abliterated AI model is strictly reserved for students appointed by the Director of Cybersecurity**.
+This is due to several ethical concerns and risks surrounding the use of the abliterated models in the development of
+potential malware and the dangers of unrestricted agentic AIs.
+
+In order to address this properly, we suggest that an isolated virtual machine is run on the server 
+with GPU passthrough to provide the AI model the necessary VRAM to run. (See Figure 1 for more details.)
+
 
 ## Setup and Backups of the Virtual Machines
 In addition to the baseline of the server, there should also be stored routine saving of each server's
 `.qcow2` files. These backups should occur:
 
-- Before the students compete in the live-defense portion.
-- After the students compete in the live-defense portion.
+- Before the students compete in the Gauntlet.
+- After the students compete in the Gauntlet (for private use).
+- For the AI machine: **every 6 months**
+- No backups for the Linux machine; a fresh install should occur at the end of the semester.
+- No backups for the Windows machine; a fresh install should occur at the end of the semester.
 
 This is to ensure that in **future events where Nexus** is used, students are able to study the methods used
 during the event by previous students to build upon their methodology. This in conjunction with a **student-led
-documentation process** will provide valuable insight for both participants and researchers into how specific
-exploits worked and how they were discovered.
+documentation process** will provide valuable insight for both students and researchers into how specific
+exploits worked, the approach towards certain technologies, etc.
 
 ## Disk Cleanups
 Depending on the storage usage of the base server and the virtualized VPN server, routine cleanups 
 of the file systems must be made during the period of maintenance. 
 
-During cleanups, logs can be deleted, whilst `.qcow2` **images MUST be compressed in the gzipped TAR** archive format (`.tar.gz`) and 
-then uploaded to either a secondary storage solution or external git repository. Any and All Documentation must **MUST NOT BE DELETED**,
-and must be saved onto an external device.
+During cleanups, logs can be safely deleted, whilst `.qcow2` **images from the Gauntlet MUST be compressed in the gzipped TAR** archive format (`.tar.gz`) and 
+stored either directly on disk or to an externally hosted git server. Another document will be written detailing further instructions on how to store the information 
+related to the Gauntlet. 
 
-
-\newpage
+In the case of documentation, any and all documentation must **MUST NOT BE DELETED**, and must be saved onto the public git repository
+for all students to be able to access.
 
 # Live-Defense Model (LDM)
 This section covers the **Live-Defense Model** (LDM) that Dalton Goodwin and I developed for this project. In this section,
@@ -152,10 +282,22 @@ we will cover the aspects that we believe will best prepare students for competi
 **Department of Energy's Cyberforce Competition** (excluding the Operational Technology portion with MODBUS and PLCs),
 and the workplace-- highlighting skills required for both **Penetration Testers** and **SOC Analysts**. The LDM takes
 heavy inspiration from the **United States' Department of Defense LVC (Live, Virtual, and Constructive) Modeling and Simulation**
-used in the Military to best prepare soldiers for combat roles.
+used in the Military to best prepare soldiers for combat roles [@sticha_individual_2002].
 
-## Attack and Defense
-In the Live-Defense Model, students are separated into two groups:
+
+## The Gauntlet
+The Gauntlet is an semi-annual challenge where students will compete against each other in a King-of-the-Hill style CTF.  
+
+The **Gauntlet** is a challenge designed under the LDM that will occur during the final half of the semester,
+where 2 teams of students are to be split into two teams: the first team is exploiting the internal infrastructure
+prior to its secure state for about 4 weeks, and the second team is to discover these exploits within a 2 week period
+after the initial 4 week period to be able prevent the first team's access to the internal infrastructure. Every year,
+the infrastructure should remain the same; whilst the methods of exploitation should change. At the end of the gauntlet,
+students are to collaborate on their methods of discovery and exploitation to better innovate their forms of attack and
+defense for the next year/semester. We do expect students to participate again in following Gauntlet runs, however to 
+allow other students to participate, we will allow the expansion of team's capacities.
+
+In the Gauntlet, students are separated into the following two groups:
 
 ## Red Team: 
 Responsible for writing and creating exploits prior to Blue Team response. It is suggested that
@@ -183,7 +325,42 @@ who have not taken these courses, or show genuine interest in learning these ski
 
 **The goal of the Blue Team is to detect intrusions and malware created by the Red Team, and prevent their access**.
 
-\newpage
+## Scoring
+In order to better measure the performance of each team there is a scoring chart based on the following
+conditions; All scores will be calculated through automated scripts that check for service outages and
+implementations
+
+
+### Red Team
+Scoring will be based on the following:
+
+- For every custom exploit written: **add 50 points**
+- For every backdoor implemented: **add 20 points**
+- For every hour during the live event where an exploit remained unpatched: **add 20 points**
+- For every user account that remained insecure at the end of the live event: **add 50 points**
+
+### Blue Team
+Scoring will be based on the uptime and reliability of the servers:
+
+- For every backdoor discovered: **add 120 points.**
+- For every exploit discovered: **add 150 points.**
+- For every hour during the live event a service remained up: **add 100 points.**
+- If a server gets wiped: **subtract 120 points.**
+- **For each server that Red Team is able to access by the end of the Gauntlet, subtract 200 points.**
+
+Note: scoring will take place during and after the event. 
+All points will be tallied by both teams at the end of the Live Event.
+
+
+## Rules
+
+- All attacks must be isolated to the Gauntlet servers.
+- Red Team may not perform a DDoS, SYN flooding, or ping floods. Application-layer DOS is permitted.
+- No targetting of the 'Primary Router' (subnet 1) is allowed.
+- Red Team may not interact with the scoring accounts directly; No password changes etc.
+- Red Team may only destroy **2 of the 6 Gauntlet servers**; Routers not included.
+- Red Team Destruction of any server may only occur a half-hour before the end of the Gauntlet.
+
 # Team Compositions:
 Each team should comprise of six students, of which expertise or seniority will determine their position during
 composition. Below is a list of each role and the preferred qualities for each role:
@@ -239,6 +416,65 @@ prepare for C-Suite documentation, and Developer documentation.
 a decent understanding of technologies in order to be able to talk about them in a meaningful manner. 
 - **Ability to Effectively Synthesize Information**:
 
+## Developers
+
+The role of the **Developer** will differ between the Red and Blue Teams.
+In the case of the Red Team, the developers will handle exploit design,
+detection evasion, and develop methods of persistence on the machines.
+During the live portion, the developers alongside the testers will exploit
+the machines and cause as much damage to the systems as possible.
+
+Where as Blue Team developers will develop scripts to automate procedures,
+fix any software vulnerabilities present on the system, and 
+
+\newpage
+
+# Gauntlet Design
+
+![Proposed Outline of Gauntlet Infrastructure](./images/Infrastructure.svg)
+Above describes the high-level infrastructure design of the '**Gauntlet**', an internal network of virtual machines hosted 
+within Project Nexus. The 'Gauntlet' Students will be able to interact with the Gauntlet infrastructure through a separate 
+virtualized VPN server hosted on the Nexus only accessible within Loyola's network. This virtual server will be hosted through **OpenVPN**
+on subnet 1 and will serve as a layer of protection from unauthorized connections to the Gauntlet, and as a way to isolate the 
+scope of attacks to specific IPs to not damage or impact other ITS services.
+
+Conceptually, the Gauntlet should be comprised of **two** separate subnets hosting **three** servers each, 
+simulating both a **Public** and **Private network** infrastructure as seen in real corporate environments.
+
+At the beginning of each academic semester, these servers will be designed to be heavily insecure-- hosting
+handwritten malicious software and exploits under the MITRE ATT&CK framework including (but not limited to):
+
+- Reverse TCP shells and Established Persistence.\newline(MITRE ATT&CK T1059 + T1071, T1543.002)
+- Valid Accounts, Lateral Escalation via Vulnerable Accounts and Default Credentials. (MITRE ATT&CK T1078, T1021.004, T1078.001+T1078.003)
+- (git server only) Supply Chain Compromise (T1195)
+
+## Public Infrastructure
+The public infrastructure will contain servers typically seen to have access to the public web-- including:
+
+- A **HTTP Web Server** with a front-end system to interact with certain resources in the internal network; primarily with
+the NOSQL authorization database, and a backend database containing sensitive data of user account details: including fake email addresses, 
+fake credit card details, etc.
+- A **NOSQL Database Server** containing authorization details for the web-server.
+- A **Mail Server** designed to intake mail from the public using SMTP and IMAP.
+
+## Private Infrastructure
+The private infrastructure will contain servers typically hosted inside of the internal structure of
+a company; including:
+
+- A **File-sharing** server hosting SMB/samba that contains *sensitive company* documents; such as
+forged financial statements, sensitive company data, and proprietary information.
+- A **Git Server** hosting a handwritten RESTAPI to provide functionality for a database containing sensitive
+information for the Web server.
+- A **Windows Machine** designed to act as an *Employee Desktop* to best demonstrate how attacks targetting
+non-technical employees can impact internal security.
+
+## Scopes
+Only machines inside of the QEMU/KVM environment are allowed to be targeted **with the exception**
+of the Virtual VPN server.
+
+
 
 
 # Future-Proofing the Program
+
+# Bibliography
