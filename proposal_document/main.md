@@ -44,7 +44,7 @@ The key difference between the current VM setup for the cybersecurity program is
 full use of a single powerful GPU** using OpenCL technologies to speed up the password-cracking process[@britten_fpga-accelerated_2023],
 as well as provide a highly powerful CPU to compile, test, and deploy software models. 
 
-In addition, this GPU can be used to **test and host a localized abliterated AI model** which may further advance researchers'
+In addition, a secondary GPU can be installed to **test and host a localized abliterated AI model** which may further advance researchers'
 capabilities within the department. Access to this model is designated by the Department Chair of Loyola's Cybersecurity
 program, and is further explained in a [later section.](#ai-security)
 
@@ -163,6 +163,7 @@ no fucking point for it and this is $200 cheaper.
 Thing has 2x GPUs, a threadripper and a full ATX motherboard;
 We're gonna need a lot of power to keep this thing functional.
 -->
+
 - **PSU:** CORSAIR RMx Series RM1000x ATX Power Supply ($210)
 
 <!--
@@ -189,16 +190,85 @@ These tasks include:
 - Intense VM workloads
 - Intense AI workloads
 
-All of which are computationally expensive enough to justify the hardware requested at
-the behest of the Loyola Computer Science Department.
+All of which are computationally expensive enough to justify the hardware cost requested at
+the behest of the Loyola Computer Science Department. Assembly of the server will be done
+by Jonathan V. and Dalton G.
 
-## Software 
-As of writing this document, it is uncertain of what OS is to be installed for Project Nexus; 
-but likely it will be between these three options:
+# Software
+The base machine for Project Nexus will be running **Debian Linux** set up with **SELinux** to ensure that
+the KVM based machines have an additional layer of security implemented on top of them to further
+isolate and protect essential system files.
 
-1. Debian Linux
-2. FreeBSD
-3. NixOS
+## Virtualization
+For emulating the servers, we suggest QEMU/KVM over **Proxmox** or **libvirt**. We may choose
+to have both installed just to see which KVM front-end we prefer and then based on the pro's and
+con's of each choose to keep one and uninstall the other.
+
+**For the actual Virtual machines themselves-- we will use the latest versions of:**
+
+### Base VMs:
+
+- OpenBSD (Routers)
+- Kali Linux (Local AI VM)
+- Debian Linux (Linux test environment VM 1)
+- OpenSuse Linux (Linux test environment VM 2)
+- Windows 10 Home (Windows test environment VM1)
+- Windows 11 Home (Windows test environment VM2)
+
+### Gauntlet VMs:
+
+- OpenBSD (Routers)
+- Debian Linux (Web server, Mail server)
+- Ubuntu Linux (NOSQL database server)
+- Fedora Linux (Git server)
+- Windows Server 2022 (SAMBA and AD server)
+- Windows 11 Home (Windows Desktop)
+
+
+## Security Software
+In addition to hardening essential system services to implement Secure-By-Design principles; we will also install and use:
+
+- **Firewall:** `ufw` and `iptables`.
+- **IDS:** `snort` and `dumpcap` from the wireshark-cli utilities will be used to regularly monitor traffic on the machine.
+- **Remote Shells:** OpenSSH with public key authentication only; Passwords disallowed.
+
+Below is a supplementary list of utilities that will also be installed on Base VMs:
+
+### All servers:
+
+- `ufw` (Linux only)
+- OpenSSH (Hardened)
+- FreeRDP (Windows clients)
+
+## Gauntlet Software
+The Gauntlet will contain an admixture of custom written software written by Finch, 
+and will use the following software included with the base .qcow2 image:
+
+### All servers:
+
+- `ufw` (Linux only)
+- OpenSSH (Improperly configured)
+- FreeRDP (All Windows machines)
+
+
+### Web Server:
+
+- Apache
+- git
+
+### Mail Server:
+
+- postfix
+- dovecot
+- telnet
+
+### Internal git server
+- git
+- Custom RESTAPI (written by Jonathan V.)
+
+### NoSQL server
+- Custom Database system to interact with the **web server**. (written by Jonathan V.)
+
 
 # Management and Responsibilities
 This section covers the responsibilities of students and student faculty to ensure that 
@@ -212,8 +282,7 @@ the broader Loyola Cybersecurity Department and student body.
 
 ## Server Deployment and Maintenance
 Deployment of virtual machines on the Nexus and Gauntlet should be automated through shell scripts and QEMU/KVM software such as `virsh` on authorized 
-user accounts. In order to preserve working models, a proposed idea is to use **NixOS** or **Docker** over **Debian Linux** as the base operating system.
-A Proxmox virtual environment was also suggested to be able to regularly backup and restore VM states.
+user accounts. In order to preserve working models, a proposed idea is to use **NixOS** or **Proxmox** over **Debian Linux** as the base operating system.
 
 **Routine maintenance of the Nexus server must occur every six months** through system's diagnostic checks to 
 ensure system reliability; Any hardware expansions or replacements to the Nexus must go through the Director of the 
@@ -250,15 +319,18 @@ In order to address this properly, we suggest that an isolated virtual machine i
 with GPU passthrough to provide the AI model the necessary VRAM to run. (See Figure 1 for more details.)
 
 
-## Setup and Backups of the Virtual Machines
-In addition to the baseline of the server, there should also be stored routine saving of each server's
-`.qcow2` files. These backups should occur:
+## Backups
+In addition to backing up the actual server itself, there should also be stored routine saving of each server's 
+`.qcow2` files. Backups should occur:
 
-- Before the students compete in the Gauntlet.
-- After the students compete in the Gauntlet (for private use).
-- For the AI machine: **every 6 months**
-- No backups for the Linux machine; a fresh install should occur at the end of the semester.
-- No backups for the Windows machine; a fresh install should occur at the end of the semester.
+### General 
+
+- For the base machine: **every 2 weeks** with rollbacks readily available for the last month.
+- For the AI machine: **every 2 weeks**
+- No backups for the 2 Linux machines; **a fresh install should occur at the end of the academic year**.
+- No backups for the 2 Windows machines; a fresh install should occur at the end of the academic year.
+
+Backups for the base machine should be stored externally.
 
 This is to ensure that in **future events where Nexus** is used, students are able to study the methods used
 during the event by previous students to build upon their methodology. This in conjunction with a **student-led
@@ -269,12 +341,11 @@ exploits worked, the approach towards certain technologies, etc.
 Depending on the storage usage of the base server and the virtualized VPN server, routine cleanups 
 of the file systems must be made during the period of maintenance. 
 
-During cleanups, logs can be safely deleted, whilst `.qcow2` **images from the Gauntlet MUST be compressed in the gzipped TAR** archive format (`.tar.gz`) and 
-stored either directly on disk or to an externally hosted git server. Another document will be written detailing further instructions on how to store the information 
+During cleanups, logs and non-essential files can be safely deleted, whilst `.qcow2` **images from the Gauntlet MUST be compressed in the gzipped TAR** archive format (`.tar.gz`) and 
+stored either directly on disk or to an externally hosted server. Another document will be written detailing further instructions on how to store the information 
 related to the Gauntlet. 
 
-In the case of documentation, any and all documentation must **MUST NOT BE DELETED**, and must be saved onto the public git repository
-for all students to be able to access.
+In the case of documentation, any and all documentation must **MUST NOT BE DELETED**, and must be saved onto the public git repository for all students to be able to access.
 
 # Live-Defense Model (LDM)
 This section covers the **Live-Defense Model** (LDM) that Dalton Goodwin and I developed for this project. In this section,
@@ -286,7 +357,12 @@ used in the Military to best prepare soldiers for combat roles [@sticha_individu
 
 
 ## The Gauntlet
-The Gauntlet is an semi-annual challenge where students will compete against each other in a King-of-the-Hill style CTF.  
+The Gauntlet is an semi-annual challenge where students will compete against each other in a King-of-the-Hill style CTF.
+The Gauntlet is to be conducted in 3 stages:
+
+1. Exploitation Stage (3-4 weeks; Beginning of the Semester and prior)
+2. Patching Stage (2 weeks; Middle of the semester)
+3. Live exploitation stage (1 day; weekend after Patching Stage)
 
 The **Gauntlet** is a challenge designed under the LDM that will occur during the final half of the semester,
 where 2 teams of students are to be split into two teams: the first team is exploiting the internal infrastructure
@@ -324,42 +400,6 @@ Once again, the roles for Blue Team are available for students who demonstrate s
 who have not taken these courses, or show genuine interest in learning these skills.
 
 **The goal of the Blue Team is to detect intrusions and malware created by the Red Team, and prevent their access**.
-
-## Scoring
-In order to better measure the performance of each team there is a scoring chart based on the following
-conditions; All scores will be calculated through automated scripts that check for service outages and
-implementations
-
-
-### Red Team
-Scoring will be based on the following:
-
-- For every custom exploit written: **add 50 points**
-- For every backdoor implemented: **add 20 points**
-- For every hour during the live event where an exploit remained unpatched: **add 20 points**
-- For every user account that remained insecure at the end of the live event: **add 50 points**
-
-### Blue Team
-Scoring will be based on the uptime and reliability of the servers:
-
-- For every backdoor discovered: **add 120 points.**
-- For every exploit discovered: **add 150 points.**
-- For every hour during the live event a service remained up: **add 100 points.**
-- If a server gets wiped: **subtract 120 points.**
-- **For each server that Red Team is able to access by the end of the Gauntlet, subtract 200 points.**
-
-Note: scoring will take place during and after the event. 
-All points will be tallied by both teams at the end of the Live Event.
-
-
-## Rules
-
-- All attacks must be isolated to the Gauntlet servers.
-- Red Team may not perform a DDoS, SYN flooding, or ping floods. Application-layer DOS is permitted.
-- No targetting of the 'Primary Router' (subnet 1) is allowed.
-- Red Team may not interact with the scoring accounts directly; No password changes etc.
-- Red Team may only destroy **2 of the 6 Gauntlet servers**; Routers not included.
-- Red Team Destruction of any server may only occur a half-hour before the end of the Gauntlet.
 
 # Team Compositions:
 Each team should comprise of six students, of which expertise or seniority will determine their position during
@@ -407,14 +447,17 @@ This role will be non-technical yet serve as a key role, as they will be documen
 and then will **summarize the events that occurred during the simulation at the very end**.
 *(Qualities continued on next page)*
 
+At the end of the event, both scribes will collaborate on producing a final markdown document 
+containing a single detailed technical summary to be used in further research.
 
 **It is expected of Scribes to demonstrate the following qualities:**
 
 - **Great Communication Skills:** Able to write documentation for technical and non-technical individuals to best
-prepare for C-Suite documentation, and Developer documentation.
+prepare for C-Suite documentation (Blue Team only), and Developer documentation.
 - **Technical Background:** Although the role itself is non-technical, we still do expect the scribe to have
 a decent understanding of technologies in order to be able to talk about them in a meaningful manner. 
-- **Ability to Effectively Synthesize Information**:
+- **Great Story-telling abilities:** Required to be able to summarize in detail of what occurred during the event; what went well and what went wrong.
+
 
 ## Developers
 
@@ -425,9 +468,113 @@ During the live portion, the developers alongside the testers will exploit
 the machines and cause as much damage to the systems as possible.
 
 Where as Blue Team developers will develop scripts to automate procedures,
-fix any software vulnerabilities present on the system, and 
+fix any software vulnerabilities present on the system, and add and develop
+software-based solutions for the servers.
+
+**It is expected of Developers to demonstrate the following qualities:**
+
+- **Strong Technical Background:** Required to understand what software should be used to secure devices.
+- **Software Development:** Required for developing automated solutions.
+
+
+## Fill Roles (Testers/Analysts)
+
+**Fill roles** are roles within both teams that work out the designed strategies by the
+Team Lead, and work closely with the scribe and developers. Participants assigned to this
+role are expected to be well-rounded individuals whom are not particularly experts in any
+subject, but have the capabilities to contribute to the overall goals of either side.
+
+**Analysts** are the Blue Team version of the **fill role**. They are expected to:
+- Assist in administration of the servers.
+- Administrate and secure the servers with tooling either 
+written by the **Developers** or suggested by the **Team Lead**.
+
+**Testers** are the Red Team version of the **fill role**. They are expected to:
+- Facilitate the exploitation of the servers during the 
+live portion alongside the **developers**.
+- Perform active reconaissance during the live portion.
+- Look for potential vulnerabilities alongside the **Developers** and **Team Lead**.
+
+Both roles will also regularly communicate with the **Scribe** to point out any anomalies
+they have found during the exploitation and patching stages.
 
 \newpage
+
+# Rules 
+The following rules are hard rules to facilitate a safe and secure environment that is not destructive to ITS infrastructure or
+Gauntlet infrastructure.
+
+- All attacks must be isolated to the Gauntlet servers.
+- Red Team may not perform a DDoS, SYN flooding, or ping floods. Application-layer DOS is permitted.
+- No targetting of the Routers are allowed.
+- Red Team may not interact with the scoring accounts directly; No password changes etc.
+- Red Team may only destroy **3 of the 6 Gauntlet servers**; Routers not included.
+- Red Team Destruction of any server may only occur a half-hour before the end of the Gauntlet.
+
+## Exploitation Stage
+During the **exploitation stage**, Red Teamers are allowed access to the Gauntlet infrastructure.
+From here-- they will find, design, deploy and test exploits on the servers. Red Team is encouraged
+to implement detection evasion systems within their exploits to facilitate a truly realistic simulation.
+
+Details on their exploits will also be documented by their team **scribe** to be able to document what methodology
+they used to be able to exfiltrate data, tamper with system security, and provide them access to the servers.
+
+Red Team will be given 3-4 weeks in advanced to work on their exploits; But may opt to develop exploits prior
+to this stage to be able to use on the server. Due to the time advantage, Red Team is **limited to 5 exploits and 4 backdoors** 
+per server (30 exploits total; 24 backdoors total)
+
+## Patching Stage
+During the **patching stage**, Red Team access will be **revoked** and Blue Team will then have access to the servers.
+During this stage, Blue Team is expected to install and configure software to secure the servers, build and modify automated scripts
+to enhance system security and improve system reliability, and discover and remove any exploits created by the Red Team.
+
+## Live Event
+During the **live event**, both Red and Blue Team gain access to the servers to be able to compete one-on-one with each other.
+The live event is expected to land on a weekend to ensure availability for all participants, and can be conducted online.
+The live event is scheduled to run for a total of 6 hours (8am CST-2pm CST).
+
+# Scoring
+In order to better measure the performance of each team there is a scoring chart based on the following
+conditions; All scores will be calculated through automated scripts that check for service outages and
+implementations.
+
+### Red Team
+Scoring will be based on the following:
+
+- For every custom exploit written: **add 150 points** (max 3750pts)
+- For every backdoor implemented: **add 125 points** (max 3000pts)
+- For every hour during the live event where an exploit remained unpatched: **add 20 points** (max 120pts)
+- For every server that retained access: **add 100 points** (max 600pts)
+- For every server that gets wiped: **add 200 points** (max 1200pts)
+
+**Total Possible Points: 8670pts**
+
+### Blue Team
+Scoring will be based on the uptime and reliability of the servers:
+
+- For every exploit discovered: **add 150 points.** 
+
+(max 3750pts; scaled to total exploits written);
+
+- For every backdoor discovered: **add 125 points.** (max 3000pts)
+- For every hour during the live event a service remained up: **add 100 points.** (max 600pts)
+- **For each server that Red Team is able to access by the end of the Gauntlet, subtract 100 points.** (max loss: -600pts)
+- **For each server that Red Team wipes: subtract 200 points.** (max loss: -800pts)
+
+**Total Possible Points: 7350pts**
+**Max Loss: -1400pts**
+
+Note: scoring will take place during and after the event. All points will be tallied by both teams at the end of the Live Event.
+
+## Automated Scoring System
+An automated scoring system will be implemented for each service on a case by case basis. 
+Details of the scoring system will be designed and outlined at a later date.
+
+## Inherent Blue Team Disadvantage
+Because the Blue Team is at an inherent disadvantage due to the lack of time-- scoring will be adjusted
+on a case-by-case basis to better balance the outcome of the simulation. However, to better incentivize
+the real-world consequences of attackers retaining access to systems; we want to demonstrate this through
+a unbalanced zero-sum game.
 
 # Gauntlet Design
 
@@ -470,11 +617,7 @@ non-technical employees can impact internal security.
 
 ## Scopes
 Only machines inside of the QEMU/KVM environment are allowed to be targeted **with the exception**
-of the Virtual VPN server.
+of the Virtual Routers. 
 
-
-
-
-# Future-Proofing the Program
 
 # Bibliography
