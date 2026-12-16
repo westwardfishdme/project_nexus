@@ -225,12 +225,14 @@ con's of each choose to keep one and uninstall the other.
 - Windows 11 Home (Windows Desktop)
 
 
-## Security Software
+## VM Software and Technologies
 In addition to hardening essential system services to implement Secure-By-Design principles; we will also install and use:
 
 - **Firewall:** `ufw` and `iptables`.
 - **IDS:** `snort` and `dumpcap` from the wireshark-cli utilities will be used to regularly monitor traffic on the machine.
 - **Remote Shells:** OpenSSH with public key authentication only; Passwords disallowed.
+
+We also require `git` and several packages for programming languages to be allowed and accepted. 
 
 Below is a supplementary list of utilities that will also be installed on Base VMs:
 
@@ -289,6 +291,12 @@ ensure system reliability; Any hardware expansions or replacements to the Nexus 
 Cybersecurity program at Loyola University before any changes are to be made. This is for both financial and security
 purposes.
 
+## Documentation and Source Code
+Administrative users and general users should regularly document methodology, process and techniques for their
+work inside of the Nexus. Additionally, any source-code for projects should and will be readily available for users to access on the 
+primary base-vm. and use git for version control. All work conducted inside of the must be licensed under the GPL-3.0 in order to preserve 
+integrity of research, and allow for other users to freely browse the source code of developed projects.
+
 ## Security
 User permissions are limited to the scope of use and administrative capabilities of specific students whom are designated by the
 Director of Cybersecurity. This group will:
@@ -318,34 +326,73 @@ potential malware and the dangers of unrestricted agentic AIs.
 In order to address this properly, we suggest that an isolated virtual machine is run on the server 
 with GPU passthrough to provide the AI model the necessary VRAM to run. (See Figure 1 for more details.)
 
-
 ## Backups
-In addition to backing up the actual server itself, there should also be stored routine saving of each server's 
+In addition to backing up the actual server itself, there should also be stored routine saving of certain VM's 
 `.qcow2` files. Backups should occur:
 
 ### General 
 
 - For the base machine: **every 2 weeks** with rollbacks readily available for the last month.
-- For the AI machine: **every 2 weeks**
-- No backups for the 2 Linux machines; **a fresh install should occur at the end of the academic year**.
-- No backups for the 2 Windows machines; a fresh install should occur at the end of the academic year.
+- For the AI Virtual Machine: **every 2 weeks**
+- For the Routers: **every 4 weeks**
+- No backups for the any of the other General Purpose VMs; **a fresh install should occur at the end of the academic year**.
 
 Backups for the base machine should be stored externally.
 
-This is to ensure that in **future events where Nexus** is used, students are able to study the methods used
-during the event by previous students to build upon their methodology. This in conjunction with a **student-led
-documentation process** will provide valuable insight for both students and researchers into how specific
-exploits worked, the approach towards certain technologies, etc.
-
 ## Disk Cleanups
-Depending on the storage usage of the base server and the virtualized VPN server, routine cleanups 
-of the file systems must be made during the period of maintenance. 
+Depending on the storage usage of the base server and the virtualized VPN server, routine cleanups of the file systems must be made during the period of maintenance. 
 
-During cleanups, logs and non-essential files can be safely deleted, whilst `.qcow2` **images from the Gauntlet MUST be compressed in the gzipped TAR** archive format (`.tar.gz`) and 
-stored either directly on disk or to an externally hosted server. Another document will be written detailing further instructions on how to store the information 
-related to the Gauntlet. 
+During cleanups, logs and non-essential files can be safely deleted, whilst `.qcow2` **images for the Gauntlet MUST be compressed into a single archive as a gzipped TAR file**  (`.tar.gz`). 
+These will be stored directly on disk or externally, and **never deleted.**
 
-In the case of documentation, any and all documentation must **MUST NOT BE DELETED**, and must be saved onto the public git repository for all students to be able to access.
+In the case of documentation, any and all documentation must **MUST NOT BE DELETED**, and must be saved 
+onto the public git repository for all students to be able to access.
+This is to ensure that in **future events where Nexus** is used, students are able to study the methods used
+by previous students to build upon their methodology. This in conjunction with a **student-led documentation process** 
+will provide valuable insight for both students and researchers into how specific exploits worked, the approach towards certain technologies, etc.
+
+# General Use
+This section covers the outlined General use of the Nexus server, as well as provide further details of aforementioned use cases. We will also
+discuss and outlined use policies, and VM access and creation policies here.
+
+## AI VM
+As mentioned earlier, an abliterated model is to be installed in a contained VM to be able to conduct 
+research on AI capabilities in cybersecurity. This VM will be restricted under the general VMs and receive
+strict rules regarding outbound access to the general WAN. The only available ports for this VM should be:
+
+- inbound and outbound port 22; for OpenSSH.
+- inbound and outbound port 80; for HTTP connections.
+- inbound and outbound port 443; for HTTPS connections.
+
+All other ports will be blocked by the router to minimize attack vectors.
+
+Since there are some external connections; Only trusted users designated by the Department Head are
+allowed to connect to this VM. This VM will also be monitored very closely by server administrators
+to ensure that use of the Abliterated AI is being used in an unethical manner to facilitate attacks
+outside of the bounds of the localized Virtual Machines.
+
+## Virtual Labbing
+The high core count and massive amounts of memory allows the Nexus to be able to host numerous virtual machines
+within the server to be able to openly work with several Operating Systems without much worry of potential costs
+to overall system performance. We expect these Virtual Machines to be used by all students to be able to test and
+deploy custom malicious software throughout the semester in a safe and contained environment. Because these servers
+are expected to be tested on with exploits, we are limiting the ports to only allow SSH connections in over port 22.
+
+Certain VMs will also be allowed to have some more privileges in regards to port availability. This will need to be
+discussed with server administrators in order to determine what ports need to be available depending on the project
+proposed by the student.
+
+Certain VMs may be constructed to be used in purely offline environments for interacting with any external malware; 
+Testing for these are to be done in-person and requested to be operated with oversight by server administrators. 
+
+## High Performance Computing
+Nexus will also provide its users with a high-performance computing environment. We expect users to use the server
+for any general purpose computing needs, including:
+
+- Software and Exploit Development.
+- Password Cracking enhanced with GPU acceleration using OpenCL.
+
+
 
 # Live-Defense Model (LDM)
 This section covers the **Live-Defense Model** (LDM) that Dalton Goodwin and I developed for this project. In this section,
