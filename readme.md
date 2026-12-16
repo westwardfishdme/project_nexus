@@ -9,3 +9,5 @@
 
 - add section on future-proofing to ensure that future technologies are adapted to the project.
 - add section to create an estimated timeline of events.
+- add an appendix.
+- add a glossary.
