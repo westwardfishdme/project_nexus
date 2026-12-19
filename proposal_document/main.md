@@ -14,6 +14,56 @@ abstract: |
   the tutelage of Dr. Eric Chan-Tin.
 ---
 
+# Executive Summary
+<!--
+Draft by Dalton. Numbers to confirm before submitting:
+- Cost: update if the hardware list changes (AM5 swap, GPU choices, second drive).
+- Timeline: proposed dates, adjust to whatever Eric expects.
+- "Phase 2" for the AI VM assumes we go with phasing.
+-->
+
+**Project Nexus** is a dedicated, on-premises server in the Doyle 312 lab that gives Loyola's cybersecurity
+students a realistic, isolated environment to practice attacking and defending real systems. It was conceived
+by Dr. Eric Chan-Tin and designed by undergraduates Jonathan "Finch" Villanueva and Dalton Goodwin, President
+of Loyola's Cyber Competition Club (7968).
+
+**The gap it fills.** Our courses teach offensive and defensive concepts, but none of them give students practice
+defending a live network against an active adversary. That is the core skill tested in competitions such as the
+Department of Energy's CyberForce Competition and NCCDC, and it is the day-to-day work of SOC analysts and
+penetration testers. Nexus lets students build that experience before their first competition or their first job.
+
+**What Nexus provides.**
+
+- **The Gauntlet:** a simulated company network (web, mail, file sharing, Active Directory, Git, and database
+servers) used for a semi-annual Red Team vs. Blue Team exercise. Red Team plants vulnerabilities and backdoors,
+Blue Team finds and patches them, and the two teams meet in a scored, six-hour live event. Each cohort documents
+its methods so the next one can build on them.
+- **Virtual labs and compute:** on-demand virtual machines for coursework and projects, GPU-accelerated password
+cracking, and a high-core-count CPU for compiling and testing software.
+- **AI security research (Phase 2):** an isolated virtual machine for studying how open-weight AI models can be
+misused in cyberattacks, with access limited to researchers approved by the department.
+
+**Safety and oversight.** The Gauntlet runs on its own isolated network, reachable only from Loyola's network
+through a VPN, with no traffic routed between it and the student lab machines. All participants follow written
+rules of engagement. Designated student administrators maintain the server under faculty oversight, and any
+security incident triggers immediate isolation from Loyola's network and a report to Loyola ITS and the
+program director.
+
+**Cost.** A one-time hardware cost of approximately **$3,799**, itemized in [Hardware Requirements](#hardware-requirements).
+The software stack is open source, and Windows systems can run on Microsoft's evaluation editions or Loyola's
+academic licensing. The server is built to serve every cohort for years, not a single course.
+
+**Proposed timeline.**
+
+- **Spring 2027:** proposal review, approval, and hardware purchase
+- **Summer 2027:** assembly, configuration, and testing
+- **Fall 2027:** first Gauntlet run
+
+**What we are asking for.** Approval and funding for the hardware, space and a network connection in Doyle 312,
+coordination with Loyola ITS for VPN access, and a faculty sponsor to oversee the project.
+
+\newpage
+
 # Introduction and Purpose
 In December of 2026, the idea of **Project Nexus** was brought forth by Dr. Eric Chan-Tin
 in order to enrich the learning experience of Loyola's Cybersecurity Program by using Virtual
