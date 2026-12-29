@@ -277,6 +277,8 @@ before any hardware is assembled.
 - Windows Server 2022 (SAMBA and AD server)
 - Windows 11 Enterprise (Windows Desktop)
 
+(See Appendix Entry A)
+
 ## Why Kali 
 We would like to use Kali Linux for the base VM for the AI model to provide the localized agent 
 access to the same toolkit current threat actors are utilizing to be able to study how exactly agentic
@@ -748,7 +750,7 @@ server acting as a 'production' machine.
 non-technical employees can impact internal security.
 
 ## Scopes
-Only machines inside of the Gauntlet subnet environment are allowed to be targeted **with the exception**
+All machines inside of the Gauntlet subnet environment are allowed to be targeted **with the exception**
 of the Virtual Routers. 
 
 # Project Outline
@@ -765,12 +767,12 @@ of systems.
 - Setup of VMs: Dalton and Finch
 - Server Maintenance: Dalton and Finch
 
-Server should take about 4-5 days to assemble and get fully setup. 
-Once setup, Finch will begin writing scripts to automatically
+Server should take about 2 weeks to assemble and get setup
+Once assembled, Finch will begin writing scripts to automatically
 setup and teardown virtual machines, and begin setting up and testing the
 virtual routing technology with OpenBSD. 
 
-We will also need to contact ITS to know which IP address blocks are available.
+During this period, we will also need to contact ITS to know which IP address blocks are available.
 Preferably, we would prefer the address space to be within the 10.0.0.0/8 range, 
 however this may change based on availability of IP blocks within the ITS range.
 
@@ -778,7 +780,7 @@ Once fully setup, we will want to notify students in the Cybersecurity program t
 and tinker with Nexus is readily available should they want to practice Live Linux Administration.
 
 ## Initial Administration Team:
-The initial administration team should be delegated by request.
+The initial administration team should be delegated by a request to join.
 We wish to have at minimum 3 voluntary administrators at all times in order
 to maintain a close eye on system activity, logins, and server use.
 
@@ -797,8 +799,10 @@ students:
 - Joe Montroy
 - Emil Shahbazov
 
-Should they accept the position, Finch will brief and train them in administering user accounts, setting up roles
-and be provided with an extensive document on how to use and monitor system utilities and resources.
+Should they accept the position, Finch will brief them and train them in administering user accounts, setting up roles
+and be provided with a document on how to use and monitor system utilities and resources using the tools on the system.
+
+(See Appendix entry B)
 
 ## How access should be given
 All students requesting access to the server must send generated public SSH keys 
@@ -854,6 +858,22 @@ on the server.
 
 # Conclusion
 # Appendix
+
+## Entry A: Choice in VM Software
+
+Whilst in the design process, we wanted to use Operating Systems that students 
+had some familiarity with, and Operating Systems most commonly found in industry
+systems. As for choosing the versions of each, it is likely that we will just
+select vulnerable versions and keep them at those versions.
+
+## Entry B: Choice in Student Recommendations
+
+These students were the first choice of selected volunteers based on their activity in the
+Loyola Cybersecurity Club Community and/or experience with homelabbing.
+This list was handselected based on conversations they have had with the authors of this document.
+
+We may reach out to all of these students individually to offer them the position of admin.
+
 # Glossary
 
 
