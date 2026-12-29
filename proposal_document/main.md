@@ -283,7 +283,9 @@ before any hardware is assembled.
 We would like to use Kali Linux for the base VM for the AI model to provide the localized agent 
 access to the same toolkit current threat actors are utilizing to be able to study how exactly agentic
 attacks are affecting the overall industry. We will allow students to task the agent with attacking Windows machines,
-Linux environments, and other industry 
+Linux environments, and other machines within the virtualized environment.
+
+(See Appendix Entry C)
 
 ## VM Software and Technologies
 In addition to hardening essential system services to implement Secure-By-Design principles, we will also install and use:
@@ -873,6 +875,12 @@ Loyola Cybersecurity Club Community and/or experience with homelabbing.
 This list was handselected based on conversations they have had with the authors of this document.
 
 We may reach out to all of these students individually to offer them the position of admin.
+
+## Entry C: Abliterated AI Model
+The abliterated AI model will likely be Qwen 25B hosted over ollama installed on the Kali machine.
+Kali is a Debian based Operating System that allows us to use a rolling release distribution to
+best simulate an attacker VM. It is also likely that we will have other Kali VMs spawn for other
+users to use on request.
 
 # Glossary
 
