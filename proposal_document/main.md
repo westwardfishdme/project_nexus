@@ -792,7 +792,7 @@ forsee joining the administration team at the start:
 - Dalton Goodwin
 - Jonathan "Finch" Villanueva
 
-We will still need one more voluntary administrators. Of which we may 
+We will still need one to two more voluntary administrators. Of which we may 
 select to offer positions of server administration to one of the following
 students:
 
